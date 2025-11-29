@@ -1,0 +1,50 @@
+version: "3"
+services:
+  app:
+    build: ./app/
+    container_name: app
+   
+    networks:
+      - inside
+  db:
+    build: ./database
+    container_name: database
+    environment:
+        MYSQL_ROOT_PASSWORD: admin123
+    volumes:
+      - mysql_vol:/var/lib/mysql
+    networks:
+      - inside
+  
+  nginx:
+    build: ./nginx
+    container_name: nginx
+    ports:
+      - "5000:80"
+    networks:
+      - inside
+      - glo
+  mc:
+    image: memcached:latest
+    container_name: my-memcached
+    
+    networks:
+      - inside
+
+  rmq:
+    image: rabbitmq:3-management
+    container_name: my-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    
+    networks:
+      - inside
+volumes:
+   mysql_vol:
+networks:
+  inside:
+    driver: bridge
+    #internal: true
+  glo:
+    driver: bridge
